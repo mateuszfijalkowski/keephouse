@@ -1,0 +1,2 @@
+# Keep text files with LF line endings (the code is written that way; Workers do not mind either).
+* text=auto eol=lf

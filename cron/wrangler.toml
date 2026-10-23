@@ -1,0 +1,25 @@
+# dom-cron: the morning summary Worker (Pages Functions have no schedules). Same D1 database as the app.
+# Deploy: npx wrangler deploy -c cron/wrangler.toml   Secret: VAPID_PRIVATE_KEY (wrangler secret put -c cron/wrangler.toml)
+name = "dom-cron"
+main = "index.js"
+compatibility_date = "2026-09-01"
+workers_dev = false
+
+[triggers]
+# 06:00 and 07:00 UTC: recurring expenses + the 8:00 summary. Mondays 02:30 UTC: the weekly backup to KV.
+crons = ["0 6 * * *", "0 7 * * *", "30 2 * * 1"]
+
+# Weekly snapshots of the data (lib/backup.js); tools/backup-pull.ps1 downloads them.
+[[kv_namespaces]]
+binding = "BACKUPS"
+id = "<your-kv-namespace-id>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dom"
+database_id = "<your-d1-database-id>"
+
+[vars]
+ALLOWED_EMAILS = "you@example.com,partner@example.com"
+VAPID_SUBJECT = "mailto:you@example.com"
+VAPID_PUBLIC_KEY = ""          # node design/vapid-keys.mjs

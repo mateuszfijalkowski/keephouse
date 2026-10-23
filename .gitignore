@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.dev.vars
+
+.secrets/
+backups/
+
+# Bogart (CC BY-NC, personal use): the licence does not allow passing the files on, so they stay out of git.
+public/fonts/bogart/
+design/LICENSE-Bogart-CC-BY-NC.pdf
+
+# Local output: screenshots and the tablet's state before the debloat.
+design/shots/
+tablet/backup/
+tablet/shots/

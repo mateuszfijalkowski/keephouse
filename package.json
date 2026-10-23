@@ -1,0 +1,21 @@
+{
+  "name": "dom",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "db:local": "wrangler d1 migrations apply dom --local",
+    "db:remote": "wrangler d1 migrations apply dom --remote",
+    "dev": "wrangler pages dev --port 8788",
+    "deploy": "wrangler pages deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "wrangler": "^4.152.0"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  }
+}

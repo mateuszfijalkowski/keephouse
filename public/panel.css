@@ -1,0 +1,153 @@
+/* The kitchen panel: landscape tablet (Huawei MediaPad T5, 960x600 CSS px), large type, big touch targets.
+   Palette: soft beige #E8D8C3 (main) and cocoa brown #6B4F3A (accent), with a darker brown for body text. */
+:root {
+  --beige: #E8D8C3;
+  --cocoa: #6B4F3A;
+  --bg: var(--beige);
+  --card: #F4EBDF;      /* lighter beige for the columns */
+  --field: #FBF6EF;     /* inputs */
+  --line: #DFCDB6;
+  --text: #3A2A1E;      /* espresso: body text, ~11:1 on the cards */
+  --muted: #76604E;     /* secondary text, ~4.9:1 on the cards */
+  --accent: var(--cocoa);
+  --on-accent: #F8F1E7; /* text on cocoa buttons */
+  --late: #A3402E;      /* overdue, terracotta */
+  --note: #FCEFB4;      /* notes from the phones: a yellow sticky note */
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+body { font: 400 19px/1.35 "Dom Digits", Bogart, Georgia, serif; font-synthesis: none; display: flex; flex-direction: column; padding: 12px 18px 14px; gap: 10px; user-select: none; }
+button, input { font: inherit; color: inherit; }
+svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[hidden] { display: none !important; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.clock { display: flex; align-items: center; gap: 22px; }
+#time { font-size: 92px; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--cocoa); }
+#date { display: flex; flex-direction: column; font-size: 27px; line-height: 1.12; color: var(--muted); }
+.weather { display: flex; align-items: center; gap: 14px; font-size: 26px; color: var(--muted); }
+.weather b { font-size: 60px; font-weight: 400; line-height: 1; color: var(--cocoa); }
+.weather svg { width: 58px; height: 58px; color: var(--cocoa); }
+.top-right { display: flex; align-items: center; gap: 20px; }
+/* The next two buses from our stop, in minutes like the board at the stop. */
+.deps { width: 250px; display: flex; flex-direction: column; gap: 5px; font-size: 15px; color: var(--muted); }
+.dep { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.dep .line { flex: none; min-width: 34px; text-align: center; background: var(--cocoa); color: var(--on-accent); border-radius: 6px; padding: 1px 5px 0; font-size: 14px; }
+.dep .dir { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dep .in { flex: none; color: var(--cocoa); }
+
+.cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14px; }
+.col { background: var(--card); border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; min-height: 0;
+  box-shadow: 0 1px 2px rgba(107, 79, 58, .08), 0 6px 18px rgba(107, 79, 58, .07); }
+/* The three column titles are the only heavy text on the panel (Bogart Black). */
+.col h2 { margin: 0 0 6px; font-size: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--cocoa); display: flex; justify-content: space-between; }
+.count { font-weight: 400; color: var(--cocoa); background: var(--beige); border-radius: 10px; padding: 0 9px; }
+.count:empty { display: none; }
+.list, #today { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.item { display: flex; align-items: center; gap: 14px; padding: 7px 2px; min-height: 50px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.item .sub, .event .sub { font-size: 14px; color: var(--muted); }
+.check { width: 34px; height: 34px; border-radius: 17px; border: 2px solid #9C7F63; flex: none; display: grid; place-items: center; background: var(--field); padding: 0; }
+.check svg { width: 20px; height: 20px; stroke-width: 3; opacity: 0; }
+.item.busy .check { border-color: var(--cocoa); background: var(--cocoa); color: var(--on-accent); }
+.item.busy .check svg { opacity: 1; }
+.item.busy .grow { color: var(--muted); text-decoration: line-through; }
+.dot { width: 10px; height: 10px; border-radius: 5px; flex: none; box-shadow: 0 0 0 2px var(--card); }
+.late { color: var(--late); }
+
+.event { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.event .t { width: 62px; flex: none; color: var(--cocoa); font-variant-numeric: tabular-nums; }
+.event .grow { flex: 1; min-width: 0; }
+.event .dot { margin-top: 8px; }
+.block-title { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 4px; }
+.meal { padding: 4px 0 2px; color: var(--cocoa); }   /* body size, like a chore */
+.meal-next { font-size: 15px; color: var(--muted); }
+.empty { color: var(--muted); padding: 16px 0; }
+
+.add { display: flex; gap: 8px; margin-bottom: 6px; }
+.add input { flex: 1; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); padding: 0 14px; outline: none; color: var(--text); }
+.add input::placeholder { color: var(--muted); }
+.add input:focus { border-color: var(--cocoa); }
+.add button { width: 52px; height: 46px; border: 0; border-radius: 12px; background: var(--cocoa); color: var(--on-accent); font-size: 28px; }
+
+/* The month under the columns, as many weeks as it spans (the columns take what is left). A filled dot
+   is an event, a ring a chore's due day, in the person's colour (cocoa for both of us); tap a day for its list. */
+.month { flex: none; display: grid; grid-template-columns: 118px 1fr; gap: 10px; background: var(--card); border-radius: 20px;
+  padding: 8px 14px 8px 10px; box-shadow: 0 1px 2px rgba(107, 79, 58, .08), 0 6px 18px rgba(107, 79, 58, .07); }
+.month-nav { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.month-name { border: 0; background: none; padding: 0 4px; text-align: left; font-size: 20px; line-height: 1.15; color: var(--cocoa); }
+.month-name small { display: block; font-size: 15px; color: var(--muted); }
+.month-arrows { display: flex; gap: 8px; }
+.month-arrows button { flex: 1; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--cocoa); font-size: 26px; line-height: 1; padding: 0 0 4px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 18px; grid-auto-rows: 28px; row-gap: 2px; column-gap: 4px; }
+.month-grid .wd { height: 18px; font-size: 13px; letter-spacing: .06em; color: var(--muted); padding-left: 8px; align-self: end; }
+.month-day { display: flex; align-items: center; gap: 7px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 16px; min-width: 0; }
+.month-day.has { background: var(--beige); }
+.month-day.other { opacity: .45; }
+.month-day .n { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.month-day.today .n { background: var(--cocoa); color: var(--on-accent); }
+/* A public holiday: a ring around the day, no fill; tap it for the name. */
+.month-day.holiday .n { box-shadow: inset 0 0 0 2px var(--cocoa); }
+.hring { display: inline-block; width: 16px; height: 16px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--cocoa); margin-top: 4px; }
+.marks { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; font-size: 13px; color: var(--muted); }
+.mark { width: 9px; height: 9px; border-radius: 5px; flex: none; }
+.ring { width: 10px; height: 10px; border-radius: 5px; flex: none; border: 2px solid; display: inline-block; }
+
+/* Notes ("karteczki") from the phones, on top of the "Dziś" column like sticky notes on a fridge; tap to take one down. */
+.note { display: block; width: 100%; text-align: left; border: 0; font: inherit; color: var(--text); background: var(--note);
+  border-radius: 4px 4px 16px 4px; padding: 9px 12px 7px; margin: 2px 0 10px; box-shadow: 0 2px 6px rgba(107, 79, 58, .2);
+  transform: rotate(-.7deg); cursor: pointer; overflow-wrap: anywhere; }
+.note:nth-child(even) { transform: rotate(.6deg); }
+.note-by { display: block; font-size: 13px; color: var(--muted); text-align: right; }
+svg.note-drawing { display: block; width: 100%; height: auto; max-height: 72px; stroke-width: initial; }
+.note-box { width: 560px; }
+.note-big { background: var(--note); border-radius: 12px; padding: 12px 14px; margin: 8px 0 20px; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+.note-big svg.note-drawing { max-height: 300px; margin-top: 4px; }
+
+/* Night (22:30-7:00): a dark veil over the panel while someone is using it; otherwise the night screen below. */
+#night { position: fixed; inset: 0; background: #1E140D; opacity: 0; pointer-events: none; transition: opacity 2s; }
+body.night #night { opacity: .6; }
+
+/* Dialogs: the confirmation before a chore is marked done (on the panel the whole row is the touch target, so a stray
+   tap is easy) and the list of one day from the month. */
+.modal { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(58, 42, 30, .38); }
+.modal-box { width: 460px; max-width: calc(100vw - 40px); background: var(--card); border-radius: 22px; padding: 24px 26px 22px;
+  box-shadow: 0 12px 40px rgba(58, 42, 30, .3); }
+.modal-q { margin: 0; font-size: 18px; color: var(--muted); }
+.modal-title { margin: 6px 0 22px; font-size: 28px; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+.modal-actions { display: flex; gap: 12px; }
+.modal-actions button { flex: 1; height: 64px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 22px; }
+.modal-actions .primary { border-color: var(--cocoa); background: var(--cocoa); color: var(--on-accent); }
+.day-list { margin: 8px 0 18px; max-height: 330px; overflow-y: auto; }
+.day-list .event:last-child { border-bottom: 0; }
+.day-list .t .ring { margin-top: 6px; }
+
+/* The night screen: warm near-black, big clock, and three layers of slow waves drifting at different speeds. The wave
+   image is one period wide (the same height at both ends), so sliding a double-width strip by half loops seamlessly.
+   The text drifts a few pixels each minute (panel.js) so nothing stands in one place all night. */
+.saver { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; overflow: hidden; background: #0B0806; color: #9C8A76; }
+.saver-body { position: relative; z-index: 1; text-align: center; margin-top: -70px; transition: transform 4s ease; }
+.saver-time { font-size: 210px; line-height: .95; letter-spacing: -.02em; color: #CDB79C; font-variant-numeric: tabular-nums; }
+.saver-date { font-size: 34px; margin-top: 4px; }
+.saver-info { display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 26px; }
+.saver-weather { display: flex; align-items: center; gap: 12px; font-size: 46px; color: #CDB79C; }
+.saver-weather b { font-weight: 400; }
+.saver-weather svg { width: 50px; height: 50px; }
+.saver .deps { width: 290px; font-size: 19px; gap: 8px; color: #9C8A76; text-align: left; }
+.saver .dep .line { background: #5A4130; color: #EADBC6; font-size: 17px; min-width: 40px; }
+.saver .dep .in { color: #CDB79C; }
+.waves { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; animation: bob 9s ease-in-out infinite alternate; }
+.wave { position: absolute; left: 0; bottom: 0; width: 200%; background-repeat: repeat-x; background-size: 50% 100%;
+  animation: drift linear infinite; will-change: transform; }
+.w1 { height: 100%; animation-duration: 40s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100C160 40 320 40 480 100S800 160 960 100V200H0Z' fill='%231E1610'/%3E%3C/svg%3E"); }
+.w2 { height: 74%; animation-duration: 27s; animation-direction: reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100C160 40 320 40 480 100S800 160 960 100V200H0Z' fill='%232C2018'/%3E%3C/svg%3E"); }
+.w3 { height: 48%; animation-duration: 18s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100C160 40 320 40 480 100S800 160 960 100V200H0Z' fill='%233D2C20'/%3E%3C/svg%3E"); }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .wave, .waves { animation: none; } }
+
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--cocoa); color: var(--on-accent); padding: 10px 18px; border-radius: 12px; opacity: 0; transition: .2s; pointer-events: none; }
+.toast.show { opacity: 1; }

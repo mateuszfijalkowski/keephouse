@@ -1,6 +1,8 @@
 // Screenshots of the app as an iPhone renders it (390x844 CSS px, 3x, mobile viewport), through headless Edge and the
 // DevTools protocol: plain --window-size screenshots ignore the mobile viewport and Windows display scaling.
 //   node design/shot.mjs http://localhost:8788/#zakupy design/shots/zakupy.png [width] [height]
+// Optional env: SCALE (device pixel ratio, default 3), TZ_OVERRIDE (an IANA time zone, e.g. to catch the panel's night
+// screen in daytime), WAIT (ms before the shot), EVAL (JavaScript to run in the page first), SCHEME (light/dark).
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,7 +29,8 @@ ws.addEventListener('message', (m) => {
 });
 const send = (method, params = {}) => new Promise((r) => { const id = ++seq; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 
-await send('Emulation.setDeviceMetricsOverride', { width: Number(width), height: Number(height), deviceScaleFactor: 3, mobile: true });
+await send('Emulation.setDeviceMetricsOverride', { width: Number(width), height: Number(height), deviceScaleFactor: Number(process.env.SCALE || 3), mobile: true });
+if (process.env.TZ_OVERRIDE) await send('Emulation.setTimezoneOverride', { timezoneId: process.env.TZ_OVERRIDE });
 await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: process.env.SCHEME || 'dark' }] });
 await send('Page.enable');

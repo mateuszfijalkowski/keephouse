@@ -19,7 +19,9 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "dev": "wrangler pages dev --port 8788",
-    "deploy": "wrangler pages deploy"
+    "deploy": "wrangler pages deploy",
+    "demo:db": "wrangler d1 migrations apply DB --local --persist-to .wrangler/demo && wrangler d1 execute DB --local --persist-to .wrangler/demo --file design/demo/seed.sql",
+    "demo": "wrangler pages dev --port 8789 --persist-to .wrangler/demo -b ALLOWED_EMAILS=osoba.a@example.com,osoba.b@example.com -b ACCESS_TEAM_DOMAIN= -b ACCESS_AUD= -b WEATHER_LAT=52.23 -b WEATHER_LON=21.01 -b ZKM_STOP_ID= -b ZKM_STOP_NAME="
   },
   "devDependencies": {
     "wrangler": "^4.152.0"

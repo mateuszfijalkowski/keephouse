@@ -2,6 +2,8 @@
 
 **A shared household app for your phones, plus a kitchen dashboard on an old tablet.**
 
+![The Keephouse kitchen panel on a tablet and the shopping list on a phone](docs/images/hero.png)
+
 Shopping list, dinner plan, calendar, chores and shared expenses in one installable web app. Whatever one person
 adds shows up on the other phones within seconds, and on a wall-mounted tablet in the kitchen that doubles as a clock,
 a weather display and a fridge door for notes.
@@ -39,6 +41,14 @@ either one shows up everywhere within seconds.
 
 Installed from the browser to the home screen, it opens instantly like a native app (its shell is cached). It's dark-themed
 ("night and neon lime"), with WCAG AA contrast, and everything you add is marked with a dot in your colour.
+
+| Shopping | Dinners | Calendar | Chores | Expenses |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/phone-zakupy.png" width="160" alt="Shopping list grouped by shop department, with one-tap suggestions"> | <img src="docs/images/phone-obiady.png" width="160" alt="A week of dinners, with ingredients"> | <img src="docs/images/phone-kalendarz.png" width="160" alt="Upcoming events for everyone or one person"> | <img src="docs/images/phone-obowiazki.png" width="160" alt="Chores grouped into overdue, today and this week"> | <img src="docs/images/phone-rozliczenia.png" width="160" alt="Balance, recurring expenses and monthly totals"> |
+
+| Notes for the fridge | Settings |
+|:---:|:---:|
+| <img src="docs/images/phone-karteczki.png" width="160" alt="Writing or drawing a note for the kitchen panel"> | <img src="docs/images/phone-ustawienia.png" width="160" alt="Name, colour, notifications and the calendar link"> |
 
 - **Shopping list** (*Zakupy*)
   - Add items with an optional quantity, then tick them off. Bought items move to a *Kupione* section, and *Wyczyść*
@@ -91,6 +101,10 @@ Installed from the browser to the home screen, it opens instantly like a native 
 A landscape, full-screen dashboard in warm beige and cocoa brown, made to be read from across the kitchen and used with
 a quick tap:
 
+| By day | At night |
+|:---:|:---:|
+| <img src="docs/images/panel.png" alt="The kitchen panel: clock, weather, notes, today, shopping, chores and the month"> | <img src="docs/images/panel-night.png" alt="The night screen: a big clock, the date and the weather over slow waves"> |
+
 - **Top bar**: a large clock and the date, the current weather (icon and temperature, from Open-Meteo), and optionally
   the next two buses from a nearby stop in minutes, like the board at the stop (live estimates, refreshed every 30 s).
 - **Today**: notes from the phones at the top, as yellow sticky notes (tap one to see it large and take it down), then
@@ -135,7 +149,7 @@ lib/         auth (Access JWT + allowlist), dates, push, recurring expenses, bac
 migrations/  D1 schema
 cron/        the scheduled Worker
 tools/       backup download and restore
-design/      icon, screenshot tool (headless Edge), VAPID key generator, push self-test
+design/      icon, screenshot tool (headless Edge), demo data, VAPID key generator, push self-test
 tablet/      scripts to debloat an Android tablet over adb
 ```
 
@@ -152,6 +166,12 @@ npm run dev           # http://localhost:8788
 Locally there is no sign-in: you are the first address in `ALLOWED_EMAILS`. Add `?as=<another allowed email>` to the URL
 to see the app as someone else (handy for testing balances and "who paid"). This shortcut only works on `localhost`: a
 deployment without Access configured lets nobody in.
+
+**Demo:** to look around with sample data instead of an empty app, run `npm run demo:db` once, then `npm run demo`,
+and open http://localhost:8789 (the phone app) or http://localhost:8789/panel. It fills its own local database with
+placeholder content ("Osoba A", "Przykładowy produkt 1" and so on, from `design/demo/seed.sql`), with every date
+relative to today. The screenshots in this README come from it: `bash design/demo/screenshots.sh` retakes them all
+(the bus departures in them are example data, since the demo has no real stop).
 
 ## Deploying
 
@@ -215,7 +235,7 @@ roughly in order of how much they would open the project up:
 - [ ] **English UI** (i18n), with a configurable time zone, first day of the week and public holiday set.
 - [ ] **Other transit sources** for the panel, e.g. any city's GTFS-Realtime feed instead of ZKM Gdynia only.
 - [ ] **Sign-in without Cloudflare Access** (passkeys or magic links) and a self-hosted option (Docker + SQLite).
-- [ ] **A demo mode** with seeded data, plus screenshots in this README.
+- [ ] **A hosted demo** anyone can click through (local demo data is already in `design/demo/`).
 - [ ] Tests and CI for the date, recurrence and balance logic.
 - [ ] Panel widgets: rubbish collection days, birthdays, air quality, a photo frame for the night screen.
 - [ ] Recipe import and a pantry ("what do we already have").

@@ -1,4 +1,4 @@
--- Dom: initial schema. Dates are local 'YYYY-MM-DD' strings (Europe/Warsaw), times 'HH:MM'.
+-- Keephouse: initial schema. Dates are local 'YYYY-MM-DD' strings (Europe/Warsaw), times 'HH:MM'.
 
 CREATE TABLE people (
   email TEXT PRIMARY KEY,

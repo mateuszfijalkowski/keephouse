@@ -1,6 +1,6 @@
-// Keeps the app shell available so "Dom" opens instantly from the home screen; the API is never cached
+// Keeps the app shell available so Keephouse opens instantly from the home screen; the API is never cached
 // (lists must always be live). Bump VERSION when the shell changes.
-const VERSION = 'dom-v14';
+const VERSION = 'keephouse-v15';
 const SHELL = ['/', '/app.css', '/app.js', '/aisles.js', '/notes.js', '/holidays.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('push', (e) => {
   let msg = {};
   try { msg = e.data ? e.data.json() : {}; } catch { msg = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(msg.title || 'Dom', {
+  e.waitUntil(self.registration.showNotification(msg.title || 'Keephouse', {
     body: msg.body || '',
     tag: msg.tag,
     icon: '/icons/icon-192.png',

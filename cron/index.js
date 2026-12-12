@@ -1,4 +1,4 @@
-// dom-cron: books recurring expenses and sends the 8:00 morning summary for each of us (events, chores due, today's
+// keephouse-cron: books recurring expenses and sends the 8:00 morning summary for each of us (events, chores due, today's
 // dinner) as a push notification; on Mondays it takes the weekly backup instead (lib/backup.js).
 // Runs at 06:00 and 07:00 UTC; only the run that falls on 8:00 in Warsaw sends, so summer and winter time both work.
 // Shares the app's D1 database and push code (../lib).

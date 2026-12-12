@@ -17,7 +17,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-body { font: 400 19px/1.35 "Dom Digits", Bogart, Georgia, serif; font-synthesis: none; display: flex; flex-direction: column; padding: 12px 18px 14px; gap: 10px; user-select: none; }
+body { font: 400 19px/1.35 "Keephouse Digits", Bogart, Georgia, serif; font-synthesis: none; display: flex; flex-direction: column; padding: 12px 18px 14px; gap: 10px; user-select: none; }
 button, input { font: inherit; color: inherit; }
 svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 [hidden] { display: none !important; }

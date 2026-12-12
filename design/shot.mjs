@@ -10,7 +10,7 @@ const [url, out, width = '390', height = '844'] = process.argv.slice(2);
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const port = 9300 + Math.floor(Math.random() * 500);
 const browser = spawn(EDGE, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'dom-shot-'))}`, 'about:blank'], { stdio: 'ignore' });
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'keephouse-shot-'))}`, 'about:blank'], { stdio: 'ignore' });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let target;

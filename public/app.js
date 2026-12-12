@@ -1,4 +1,4 @@
-// Dom: the phone app. Plain JS, no build step. State comes from /api/state; a cheap /api/version poll while the app
+// Keephouse: the phone app. Plain JS, no build step. State comes from /api/state; a cheap /api/version poll while the app
 // is on screen picks up what the other person changed.
 'use strict';
 
@@ -600,7 +600,7 @@ async function currentSubscription() {
 // iOS only lets an installed (home-screen) web app ask, and only straight from a tap: requestPermission comes first.
 async function enablePush() {
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') throw new Error('Powiadomienia zablokowane – włącz je w Ustawieniach iPhone’a → Powiadomienia → Dom.');
+  if (permission !== 'granted') throw new Error('Powiadomienia zablokowane – włącz je w Ustawieniach iPhone’a → Powiadomienia → Keephouse.');
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(S.push.key) });
   await api('POST', 'push/subscribe', { subscription: sub.toJSON() });
@@ -619,7 +619,7 @@ async function pushSection() {
   if (!S.push?.key) return '<div class="hint">Powiadomienia nie są jeszcze skonfigurowane na serwerze.</div>';
   if (!pushSupported()) {
     return standalone() ? '<div class="hint">Ten telefon nie obsługuje powiadomień (iOS 16.4 lub nowszy).</div>'
-      : '<div class="hint">Powiadomienia działają tylko w aplikacji z ekranu początkowego: Safari → Udostępnij → „Do ekranu początkowego”, potem otwórz Dom z ikony.</div>';
+      : '<div class="hint">Powiadomienia działają tylko w aplikacji z ekranu początkowego: Safari → Udostępnij → „Do ekranu początkowego”, potem otwórz Keephouse z ikony.</div>';
   }
   const sub = await currentSubscription().catch(() => null);
   if (!sub || Notification.permission !== 'granted') {
@@ -653,7 +653,7 @@ async function openSettings() {
       <div class="hint">Wydarzenia i obowiązki pojawią się w kalendarzu iPhone'a (odświeżanie co godzinę). Nie udostępniaj tego linku – kto go ma, widzi kalendarz:</div>
       <div class="link-box">${esc(cal)}</div>` : '<div class="hint">Niedostępne offline.</div>'}
     <div class="section-title">Aplikacja na ekranie głównym</div>
-    <div class="hint">Safari → Udostępnij → „Do ekranu początkowego”. Dom otworzy się wtedy jak zwykła aplikacja.</div>
+    <div class="hint">Safari → Udostępnij → „Do ekranu początkowego”. Keephouse otworzy się wtedy jak zwykła aplikacja.</div>
     ${buttons(false)}`, {
     save: async (v) => {
       await api('PUT', 'people/me', { name: v.name, color: v.color });

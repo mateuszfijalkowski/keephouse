@@ -45,10 +45,10 @@ export async function onRequestGet({ params, env }) {
   const whoLabel = (w) => (w === 'oboje' ? '' : ` (${names.get(w) || w.split('@')[0]})`);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dom//PL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:Dom', 'X-WR-TIMEZONE:Europe/Warsaw', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', ...WARSAW];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Keephouse//PL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:Keephouse', 'X-WR-TIMEZONE:Europe/Warsaw', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', ...WARSAW];
   for (const e of events.results) {
-    lines.push('BEGIN:VEVENT', `UID:event-${e.id}@dom`, `DTSTAMP:${stamp}`, `SUMMARY:${esc(e.title + whoLabel(e.who))}`);
+    lines.push('BEGIN:VEVENT', `UID:event-${e.id}@keephouse`, `DTSTAMP:${stamp}`, `SUMMARY:${esc(e.title + whoLabel(e.who))}`);
     if (e.time) {
       const end = e.end_time || `${String(Math.min(23, Number(e.time.slice(0, 2)) + 1)).padStart(2, '0')}:${e.time.slice(3)}`;
       lines.push(`DTSTART;TZID=Europe/Warsaw:${ymd(e.date)}T${hm(e.time)}`, `DTEND;TZID=Europe/Warsaw:${ymd(e.date)}T${hm(end)}`);
@@ -59,7 +59,7 @@ export async function onRequestGet({ params, env }) {
     lines.push('END:VEVENT');
   }
   for (const c of chores.results) {
-    lines.push('BEGIN:VEVENT', `UID:chore-${c.id}-${c.due}@dom`, `DTSTAMP:${stamp}`, `SUMMARY:${esc('☐ ' + c.title + whoLabel(c.who))}`,
+    lines.push('BEGIN:VEVENT', `UID:chore-${c.id}-${c.due}@keephouse`, `DTSTAMP:${stamp}`, `SUMMARY:${esc('☐ ' + c.title + whoLabel(c.who))}`,
       `DTSTART;VALUE=DATE:${ymd(c.due)}`, `DTEND;VALUE=DATE:${ymd(addDays(c.due, 1))}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');

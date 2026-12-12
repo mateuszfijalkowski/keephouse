@@ -15,7 +15,7 @@ const uaPublic = new Uint8Array(await subtle.exportKey('raw', ua.publicKey));
 const auth = crypto.getRandomValues(new Uint8Array(16));
 const subscription = { endpoint: 'https://web.push.apple.com/selftest', expirationTime: null, keys: { p256dh: b64url(uaPublic), auth: b64url(auth) } };
 
-const message = { title: 'Dom', body: 'Zażółć gęślą jaźń', tab: 'zakupy' };
+const message = { title: 'Keephouse', body: 'Zażółć gęślą jaźń', tab: 'zakupy' };
 const payload = await buildPushPayload({ data: message, options: { ttl: 60 } }, subscription, {
   subject: 'mailto:you@example.com', publicKey: keys.publicKey, privateKey: keys.privateKey,
 });

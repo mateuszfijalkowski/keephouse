@@ -1,4 +1,4 @@
-// Dom: which shop department a product belongs to, so the shopping list reads in the order you walk through a shop.
+// Keephouse: which shop department a product belongs to, so the shopping list reads in the order you walk through a shop.
 // Guessed from the name: a few phrases first ("pasta do zębów", "w puszce"), then the first word that matches a stem
 // (Polish names lead with the noun: "sok pomidorowy" is a juice), the longest stem winning ("serwetki" over "ser").
 // "=word" matches only that exact word. Unknown products go to "Inne", at the end.

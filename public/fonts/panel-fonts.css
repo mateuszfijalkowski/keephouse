@@ -3,6 +3,6 @@
    of every digit, so digits (and the colon, for the clock) come from Fraunces (SIL OFL, fonts/OFL-Fraunces.txt) with
    its "soft" axis at maximum, which matches Bogart's rounded serifs. The Bogart files are only served to the two of us
    (functions/fonts/bogart/_middleware.js). */
-@font-face { font-family: 'Dom Digits'; font-style: normal; font-weight: 300 900; font-display: swap; src: url(/fonts/fraunces-digits.woff2) format('woff2'); unicode-range: U+0030-003A; }
+@font-face { font-family: 'Keephouse Digits'; font-style: normal; font-weight: 300 900; font-display: swap; src: url(/fonts/fraunces-digits.woff2) format('woff2'); unicode-range: U+0030-003A; }
 @font-face { font-family: 'Bogart'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/bogart/bogart-regular.woff2) format('woff2'); }
 @font-face { font-family: 'Bogart'; font-style: normal; font-weight: 900; font-display: swap; src: url(/fonts/bogart/bogart-black.woff2) format('woff2'); }

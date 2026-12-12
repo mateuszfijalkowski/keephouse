@@ -1,4 +1,4 @@
-// Dom: Polish public holidays (dni ustawowo wolne od pracy), shared by the phone app and the panel. Fixed dates plus the
+// Keephouse: Polish public holidays (dni ustawowo wolne od pracy), shared by the phone app and the panel. Fixed dates plus the
 // ones that move with Easter (Gregorian computus); Wigilia has been a day off since 2025.
 'use strict';
 

@@ -1,4 +1,4 @@
-// Dom: notes ("karteczki"), shared by the phone app and the kitchen panel. A drawing is strokes on a 600x400 grid
+// Keephouse: notes ("karteczki"), shared by the phone app and the kitchen panel. A drawing is strokes on a 600x400 grid
 // (migrations/0005); here it becomes SVG for showing, and on the phone a canvas to draw one with a finger.
 'use strict';
 

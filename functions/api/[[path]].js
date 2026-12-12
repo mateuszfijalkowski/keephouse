@@ -1,4 +1,4 @@
-// The whole JSON API for Dom. context.data.user (set by _middleware.js) is the signed-in email.
+// The whole JSON API for Keephouse. context.data.user (set by _middleware.js) is the signed-in email.
 import { allowedEmails } from '../../lib/auth.js';
 import { DATE_RE, TIME_RE, addDays, nextDue, today, validRule } from '../../lib/dates.js';
 import { notifyPartner, notifyShoppingDebounced, prefs, pushConfigured, sendTo } from '../../lib/push.js';
@@ -233,7 +233,7 @@ async function route(request, env, user, path, bg) {
       return { ok: true };
     }
     if (rid === 'test' && method === 'POST') {
-      const sent = await sendTo(env, user, { title: 'Dom', body: 'Powiadomienia działają ✓', tab: 'zakupy', tag: 'test' });
+      const sent = await sendTo(env, user, { title: 'Keephouse', body: 'Powiadomienia działają ✓', tab: 'zakupy', tag: 'test' });
       if (!sent) throw new HttpError(400, 'Żaden telefon nie przyjął powiadomienia – włącz je ponownie.');
       return { sent };
     }

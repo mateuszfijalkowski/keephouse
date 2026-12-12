@@ -1,4 +1,4 @@
-// Dom: the kitchen panel. Same API as the phone app; a lighter poll (15 s), the weather from Open-Meteo every 30 min,
+// Keephouse: the kitchen panel. Same API as the phone app; a lighter poll (15 s), the weather from Open-Meteo every 30 min,
 // the screen kept on with the Wake Lock API while the panel is open, dimmed at night.
 'use strict';
 

@@ -1,17 +1,26 @@
 {
   "name": "keephouse",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "A shared household app for your phones, plus a kitchen dashboard on an old tablet. Cloudflare Pages, D1, no build step.",
+  "keywords": [
+    "household",
+    "pwa",
+    "shopping-list",
+    "chores",
+    "expenses",
+    "kitchen-dashboard",
+    "cloudflare-pages",
+    "cloudflare-d1"
+  ],
+  "license": "MIT",
+  "author": "",
   "scripts": {
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "dev": "wrangler pages dev --port 8788",
     "deploy": "wrangler pages deploy"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "devDependencies": {
     "wrangler": "^4.152.0"
   },

@@ -1,161 +1,169 @@
-# Dom
+# Keephouse
 
-Our household app for two: **shopping list, dinner plan, calendar, chores and shared expenses** (instead of Splitwise),
-on the iPhone as an app pinned to the home screen. Changes show up on the other phone within a few seconds.
+**A shared household app for your phones, plus a kitchen dashboard on an old tablet.**
 
-Stack: plain HTML/CSS/JS (no build step) on **Cloudflare Pages**, the API in **Pages Functions**, data in **D1**
-(SQLite), sign-in through **Cloudflare Access** (email + one-time code, only our addresses). All on free plans.
+Shopping list, dinner plan, calendar, chores and shared expenses in one installable web app. Whatever one person
+adds shows up on the other phones within seconds, and on a wall-mounted tablet in the kitchen that doubles as a clock,
+a weather display and a fridge door for notes.
 
-| Path | What |
+Keephouse started as a private app for a two-person household and has been in daily use there since. When an old
+tablet turned up in a drawer, it became the kitchen panel: a quiet, always-on screen showing what's planned for today.
+
+> The interface is in **Polish** (dates, public holidays and the time zone too). See [Roadmap](#roadmap) for what it
+> would take to make it more universal.
+
+## Features
+
+### Phone app (installable PWA)
+
+- **Shopping list** (*Zakupy*): quantities, tick off, clear what's bought. Items are grouped by shop department in
+  walking order, guessed from the name. One-tap suggestions come from what you buy most often, and duplicates are
+  skipped.
+- **Dinner plan** (*Obiady*): a week at a time, with ingredients and notes. Ingredients for one day or the whole week go
+  to the shopping list with one tap. Dinners cooked before bring their ingredients along, and *Dawno nie było* lists
+  the ones you haven't had in a while.
+- **Calendar** (*Kalendarz*): events for everyone or for one person, all-day or timed, with Polish public holidays
+  computed (Easter-based ones included). It's also available as a subscribable `.ics` feed for the phone's own
+  calendar.
+- **Chores** (*Obowiązki*): one-off, on chosen weekdays, every N days or monthly. Ticking one moves it to its next date,
+  and chores are grouped into overdue, today, this week and later.
+- **Shared expenses** (*Rozliczenia*): who paid, split in half, an exact amount, or all for the other person. A running
+  balance shows who owes whom, with one tap to settle up, plus a monthly total by category. A Splitwise replacement.
+- **Recurring expenses**: rent, subscriptions and bills that book themselves on the due date. Missed dates are caught
+  up, and each one is booked only once.
+- **Notes** (*Karteczki*): a line of text and/or a finger drawing, pinned to the kitchen panel like a note on the fridge.
+- **Push notifications**: when someone else adds something (a burst of shopping items becomes one notification), and an
+  optional 8:00 morning summary of your day.
+- **Personal colour and name**, shown on everything you add.
+
+### Kitchen panel (`/panel`)
+
+A landscape dashboard for an old tablet:
+
+- a large clock and date, the current weather (Open-Meteo), and optionally the next buses from a nearby stop,
+- three columns: **today** (notes, events, today's and tomorrow's dinner), **shopping** (tick off or add) and **chores**
+  (confirm before marking done, so a stray tap does nothing),
+- a month view with dots for events, rings for chores and circled public holidays,
+- the screen kept awake with the Wake Lock API, and a dark **night screen** from 22:30 to 7:00 with slowly drifting waves
+  and a slight shift every minute to spare the display.
+
+[docs/tablet.md](docs/tablet.md) explains how to turn an old Android tablet into a kiosk for it.
+
+## How it works
+
+| | |
 |---|---|
-| `public/` | The app: `index.html`, `app.css`, `app.js`, `sw.js` (offline shell), `manifest.webmanifest`, `icons/` |
-| `functions/api/` | The JSON API (`[[path]].js`) and the auth check in front of it (`_middleware.js`) |
-| `functions/cal/[token].js` | The calendar as an `.ics` feed for the iPhone Calendar app |
-| `lib/` | `auth.js` (Access JWT check + allowlist), `dates.js` (Warsaw dates, chore recurrence) |
-| `migrations/` | D1 schema |
-| `design/` | Icon source, `shot.mjs` (iPhone-size screenshots through headless Edge), VAPID key tool, push self-test |
-| `cron/` | The `dom-cron` Worker: recurring expenses, the 8:00 summary, the weekly backup |
-| `tools/` | `backup-pull.ps1` (copy backups to this PC), `snapshot-to-sql.mjs` (restore a snapshot) |
-| `tablet/` | The Huawei MediaPad T5: backup, debloat and restore scripts (see below) |
+| Frontend | Plain HTML, CSS and JavaScript, **no build step**. A service worker keeps the app shell offline. |
+| API | **Cloudflare Pages Functions** (`functions/`) |
+| Database | **Cloudflare D1** (SQLite), with migrations in `migrations/` |
+| Sign-in | **Cloudflare Access** (email + one-time code) in front of everything, plus an allowlist checked by the app itself |
+| Scheduled jobs | A small **Cloudflare Worker** (`cron/`): recurring expenses, the morning summary, weekly backups |
+| Sync | Clients poll a single version number every few seconds while on screen, and reload state when it changes |
+| Push | Web Push with VAPID (`@block65/webcrypto-web-push`) |
+
+All of it fits in Cloudflare's free plans for a household.
+
+```
+public/      the phone app (index.html, app.js, app.css) and the panel (panel.html, panel.js, panel.css), sw.js, manifests
+functions/   api/ (the JSON API and its auth middleware), cal/ (the .ics feed)
+lib/         auth (Access JWT + allowlist), dates, push, recurring expenses, backups, bus departures
+migrations/  D1 schema
+cron/        the scheduled Worker
+tools/       backup download and restore
+design/      icon, screenshot tool (headless Edge), VAPID key generator, push self-test
+tablet/      scripts to debloat an Android tablet over adb
+```
 
 ## Running it locally
 
-```powershell
+```sh
 npm install
+cp wrangler.example.toml wrangler.toml
+cp .dev.vars.example .dev.vars
 npm run db:local      # create the local database
 npm run dev           # http://localhost:8788
 ```
 
-Locally there is no sign-in: you are the first address in `ALLOWED_EMAILS`. `.dev.vars` adds a test second person;
-open `http://localhost:8788/?as=druga.osoba@test.local` to see the app as them (balance, "who paid" and so on).
-Outside localhost this shortcut is off: without Access configured, nobody gets in.
+Locally there is no sign-in: you are the first address in `ALLOWED_EMAILS`. Add `?as=<another allowed email>` to the URL
+to see the app as someone else (handy for testing balances and "who paid"). This shortcut only works on `localhost`: a
+deployment without Access configured lets nobody in.
 
-Screenshots at iPhone size: `node design/shot.mjs "http://localhost:8788/#zakupy" design/shots/zakupy.png`.
-
-## Features
-
-- **Zakupy:** add with a quantity, tick off, "Wyczyść" clears what's bought; the coloured dot shows who added it. Adding
-  something already on the list (any case) is skipped. Under the field, things put on the list in the last 14 days (most
-  often first, from `shopping_history`) that aren't on it now: one tap adds them. They take at most two rows, ending with
-  "Więcej": everything ever put on the list (not only the last 14 days), by department, to put back with a tap. The list is grouped by shop department in walking
-  order (vegetables, bread, dairy, meat, frozen, pantry, breakfast, sweets, drinks, household, toiletries, other),
-  guessed from the name by `public/aisles.js`: add a stem there when something lands in "Inne".
-- **Obiady:** a week at a time; per day a dinner, its ingredients (one per line) and a note. "Dodaj składniki do zakupów"
-  for one day or the whole week (skipping what's already on the list). Typing a dinner cooked before brings its
-  ingredients with it. Under the week, **"Dawno nie było"**: dinners not cooked for over two weeks (nor
-  planned since), longest ago first; tapping one plans it, with its ingredients, on the first free day or a chosen one.
-- **Kalendarz:** events for both of us or one person, all-day or with times; public holidays in the next 6 weeks are listed too. Settings → "Subskrybuj w aplikacji
-  Kalendarz" adds it to the iPhone's own Calendar (events and chores, refreshed hourly).
-- **Obowiązki:** one-off, on chosen weekdays, every N days or monthly on a day ("rachunek za prąd do 10."). Ticking one
-  moves it to its next date; done early, it doesn't skip a turn. Grouped into overdue / today / this week / later.
-- **Rozliczenia:** each expense has who paid, and "po połowie", **"kwotowo"** (the exact part of the one who didn't pay;
-  the sheet shows both parts as you type) or "całość za drugą osobę". The balance says who owes whom; "Rozlicz" records
-  the payback (BLIK etc.) and zeroes it. Monthly total of shared spending by category.
-- **Wydatki cykliczne** (rent, subscriptions, bills): monthly on a day, weekly or every N days, with the same split
-  options. On the date the expense appears by itself (marked ↻), booked by the morning Worker or when the app opens,
-  whichever is first; missed dates are caught up, each occurrence only once. Pause with "Aktywny"; deleting stops only
-  future ones.
-- **Karteczki** (the note icon at the top, with how many are up): a line of text and/or a finger drawing (the colour
-  button unfolds the rainbow) for the kitchen panel, like a note on the fridge; the other person gets a notification. Taken down here or on the panel. A
-  drawing is stored as strokes on a 600x400 grid (`public/notes.js` draws and shows them; the API keeps only valid
-  colours and points).
-- **Ustawienia:** your name and colour (shown everywhere), the calendar link, notifications.
-
-Look: "Noc i neonowa limonka", always dark: near-black green, neon lime `#A3FF12` for actions and titles, hot pink for
-section titles and money owed (variables at the top of `app.css`, contrast checked to WCAG AA).
-
-## Kitchen panel (tablet)
-
-`/panel` (`public/panel.html`, `panel.css`, `panel.js`): a landscape view for the Huawei tablet with the clock, the
-weather (Open-Meteo), the next two buses from a chosen stop in minutes, like the board at the stop
-(`lib/zkm.js` through `/api/departures`: ZKM Gdynia's open data, `api.zdiz.gdynia.pl/pt/delays?stopId=<STOP_ID>`, the
-same Tristar estimates as the stop's board), and three columns: today (notes from the phones on top as yellow sticky notes, tap
-one to see it large and take it down; events, dinner today and tomorrow, tomorrow's events),
-shopping (tap to tick off, a field to add) and chores (overdue and today; tap, then confirm "Zrobione", so a stray tap does nothing; this week below), and under them the month: a dot per event and a ring per chore's due day in the person's colour, public holidays circled (no fill; `public/holidays.js`, the statutory days off including Wigilia since 2025, Easter-based ones computed); tap a day for its list, ‹ › for other months (back to the current one after 2 minutes). It polls
-every 15 s, keeps the screen on (Wake Lock) while open, and from 22:30 to 7:00 shows a dark night screen: a big clock, the date, weather and the next buses over slowly drifting waves (a tap brings the panel back, dimmed, until 2 minutes after the last touch; the text shifts a few pixels each minute). Palette: soft beige `#E8D8C3` with cocoa
-brown `#6B4F3A` (variables at the top of `panel.css`; text contrast checked to WCAG AA). Type: Bogart Regular, with
-only the three column titles in Bogart Black; the weather shows only the icon and the temperature.
-
-Font: Bogart Family by Zetafonts - http://www.zetafonts.com/collection/5215 (CC BY-NC: the free personal-use release,
-licence in `design/LICENSE-Bogart-CC-BY-NC.pdf`; files in `public/fonts/bogart/`, served only after the auth check in
-`functions/fonts/bogart/_middleware.js`, since the licence forbids passing them on). That release draws the Zetafonts
-logo instead of digits, so digits and the colon come from Fraunces (SIL OFL) with its "soft" axis at maximum
-(`public/fonts/panel-fonts.css`). With the paid licence, real Bogart digits would just mean dropping the `Dom Digits`
-face.
-
-On the tablet: sign in once in Chrome at `/panel`, then ⋮ → "Dodaj do ekranu głównego" → **Zainstaluj** (not
-"Utwórz skrót"); it then opens full screen and locked to landscape (`panel.webmanifest`). Both manifests are linked
-with `crossorigin="use-credentials"`: without it Chrome fetches them without the Access cookie, gets the login page,
-and can only make a plain bookmark that opens with the browser bar. `design/installability.mjs` asks Chrome on the
-tablet (over `adb forward`) why a page isn't installable.
-
-## Notifications
-
-Web Push to the app installed on the home screen (iOS 16.4+; Safari tabs can't receive pushes). Each person turns them
-on per phone in Settings and chooses:
-
-- **Gdy druga osoba coś doda:** shopping (several items in a row become one notification: each addition waits 15 s
-  and only the last one sends, listing them all), a new expense or settling up, a new calendar event.
-- **Poranne podsumowanie o 8:00:** that person's events, chores due or overdue, and today's dinner; nothing is sent on
-  an empty day. Sent by the separate Worker `cron/` (Pages Functions have no schedules), which runs at 06:00 and 07:00
-  UTC and only sends on the run that is 8:00 in Warsaw.
-
-Encryption and VAPID signing: `@block65/webcrypto-web-push`, called from `lib/push.js`. `design/push-selftest.mjs`
-encrypts a message with the real keys, decrypts it as a browser would and checks the signature, without a phone.
-
-Keys: `node design/vapid-keys.mjs` made `.secrets/vapid.json` (never committed). The public key is in both
-`wrangler.toml` files; the private key is a secret in both projects, set from stdin:
-`wrangler pages secret put VAPID_PRIVATE_KEY --project-name dom` and `wrangler secret put VAPID_PRIVATE_KEY -c cron/wrangler.toml`.
-New keys mean every phone has to turn notifications on again.
-
-Deploying the Worker after changes: `npx wrangler deploy -c cron/wrangler.toml`.
-
-## Deploying (once)
+## Deploying
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create dom` → put the printed `database_id` into `wrangler.toml`
+2. `npx wrangler d1 create keephouse` and put the printed `database_id` into `wrangler.toml`
 3. `npm run db:remote`
-4. `npx wrangler pages project create dom --production-branch main`, then `npm run deploy`
-5. Cloudflare dashboard → Zero Trust (free plan) → Access → Applications → **Self-hosted**:
-   - domain: the `*.pages.dev` address of the project, path empty; identity: **One-time PIN**
-   - policy "Nas dwoje": **Allow**, Emails = our two addresses; session duration e.g. 1 month
-   - a second application for the same domain with path `cal/` and a **Bypass** policy for Everyone (the Calendar app
-     can't sign in; the feed is protected by the random token in its URL instead)
-   - copy the application's **AUD tag** and the team domain (`<team>.cloudflareaccess.com`)
-6. Put both into `[vars]` in `wrangler.toml` (`ACCESS_AUD`, `ACCESS_TEAM_DOMAIN`), add the second address to
-   `ALLOWED_EMAILS`, and `npm run deploy` again.
+4. `npx wrangler pages project create keephouse --production-branch main`, then `npm run deploy`
+5. In the Cloudflare dashboard, open **Zero Trust → Access → Applications** and add a **Self-hosted** application:
+   - domain: your `*.pages.dev` address, path empty, identity: **One-time PIN**
+   - an **Allow** policy for the household's email addresses
+   - a second application for the same domain with path `cal/` and a **Bypass** policy (calendar apps can't sign in;
+     the feed is protected by a random token in its URL instead)
+6. Put the application's **AUD tag** and your team domain (`<team>.cloudflareaccess.com`) into `wrangler.toml`, list the
+   household in `ALLOWED_EMAILS`, and run `npm run deploy` again.
 
-On the iPhone: open the address in Safari, sign in with the code from the email, then Share → "Do ekranu początkowego".
+On a phone, open the address, sign in with the emailed code and add the app to the home screen.
 
-Later changes: edit, then `npm run deploy`; a schema change is a new file in `migrations/` plus `npm run db:remote`.
+**Notifications:** run `node design/vapid-keys.mjs` (it writes `.secrets/vapid.json`, which is git-ignored), put the
+public key into both `wrangler.toml` files, and store the private key as a secret:
+`npx wrangler pages secret put VAPID_PRIVATE_KEY --project-name keephouse`.
+
+**Scheduled Worker:** `cp cron/wrangler.example.toml cron/wrangler.toml`, fill in the same values plus a KV namespace for
+backups (`npx wrangler kv namespace create keephouse-backups`), set the same secret with
+`npx wrangler secret put VAPID_PRIVATE_KEY -c cron/wrangler.toml`, then run `npx wrangler deploy -c cron/wrangler.toml`.
+
+Later changes: `npm run deploy`. A schema change is a new file in `migrations/` plus `npm run db:remote`.
+
+### Configuration
+
+Everything lives in `[vars]` in `wrangler.toml` (git-ignored, copied from `wrangler.example.toml`):
+
+| Variable | |
+|---|---|
+| `ALLOWED_EMAILS` | Comma-separated household members. The first one is you in local development. |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Your Cloudflare Access team domain and application AUD tag. Leave them empty locally. |
+| `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY` | Push notifications (the private key is a secret, see above). |
+| `WEATHER_LAT`, `WEATHER_LON` | Optional: where the panel's weather comes from. |
+| `ZKM_STOP_ID`, `ZKM_STOP_NAME` | Optional: live bus departures for a ZKM Gdynia stop ([stop ids](https://api.zdiz.gdynia.pl/pt/stops)). |
 
 ## Backups
 
-Three layers, all free:
-
-1. **D1 Time Travel** (built in, 7 days on the free plan): undo the last days in place,
-   `npx wrangler d1 time-travel restore dom --timestamp=<unix seconds>`.
-2. **Weekly snapshot to KV** (Mondays 02:30 UTC, by `dom-cron`, `lib/backup.js`): all data tables as JSON in the KV
-   namespace `dom-backups`, newest 12 kept (about three months). Push subscriptions are not included (turn
-   notifications on again after a restore).
-3. **On this PC:** `powershell -ExecutionPolicy Bypass -File tools\backup-pull.ps1` downloads every snapshot not here
-   yet to `backups\kv\` and makes a full SQL export `backups\dom-<date>.sql`. Run it every few weeks (or add it to Task
-   Scheduler); it is the copy that survives losing the Cloudflare account. `backups\` is git-ignored.
-
-Restoring a snapshot: `node tools/snapshot-to-sql.mjs backups/kv/<file>.json > restore.sql`, then
-`npx wrangler d1 execute dom --remote --file restore.sql` (it replaces the data; run `backup-pull.ps1` first so the
-current state is saved too). A full export restores into an empty database with `wrangler d1 execute --file`.
+1. **D1 Time Travel** (built in, 7 days on the free plan) restores the database to any point in time.
+2. **Weekly snapshots**: the Worker saves every data table as JSON to KV each Monday and keeps the newest 12.
+3. **A local copy**: `tools/backup-pull.ps1` downloads new snapshots and a full SQL export to `backups/` (git-ignored).
+   `tools/snapshot-to-sql.mjs` turns a snapshot back into SQL for restoring.
 
 ## Costs
 
-Free for two people: Workers/Pages Functions allow 100 000 requests a day and D1 5 million row reads, 100 000 writes and
-5 GB a day/total. The app polls one number every 4 s only while it is open on screen. Past a limit D1 just stops
-answering until midnight UTC; nothing is billed. Weather and the calendar feed cost nothing either.
+Free for a household: Pages Functions allow 100,000 requests a day, and D1 gives 5 million row reads and 100,000 writes a
+day. The app polls only while it's open on screen. If a limit is ever hit, D1 stops answering until midnight UTC and
+nothing is billed.
 
-## The tablet (Huawei MediaPad T5, AGS2-W09, Android 8 / EMUI 8)
+## Roadmap
 
-`tablet/backup/` holds the state before any change; `tablet/tools/disable.ps1` disabled 25 packages (Huawei
-telemetry, the Facebook service, app-suggestion folder, games/reader/tips, HiCare, Huawei browser and maps, Huawei
-cloud and backup, eBay stub, Play Music, Play Movies, Google Photos). Nothing was uninstalled; our own apps stayed.
-`tablet/tools/restore.ps1` re-enables everything (or `-Only <package>`). Its security patches stopped in 2020, so it is
-a kitchen panel, not a device for banking or the main mailbox.
+Ideas, roughly in order of how much they would open the project up:
+
+- [ ] **Expenses for more than two people**: per-person balances and "who owes whom" simplification. The lists,
+      calendar, chores and notes already work for any number of people.
+- [ ] **Notifications to everyone else**, not just one partner, plus a configurable morning summary time.
+- [ ] **English UI** (i18n), with a configurable time zone, first day of the week and public holiday set.
+- [ ] **Other transit sources** for the panel, e.g. any city's GTFS-Realtime feed instead of ZKM Gdynia only.
+- [ ] **Sign-in without Cloudflare Access** (passkeys or magic links) and a self-hosted option (Docker + SQLite).
+- [ ] **A demo mode** with seeded data, plus screenshots in this README.
+- [ ] Tests and CI for the date, recurrence and balance logic.
+- [ ] Panel widgets: rubbish collection days, birthdays, air quality, a photo frame for the night screen.
+- [ ] Recipe import and a pantry ("what do we already have").
+- [ ] Home Assistant integration, so the panel can show and control the home.
+
+Ideas and pull requests are welcome.
+
+## Fonts
+
+The panel is designed around **Bogart** by Zetafonts, whose free release (CC BY-NC) doesn't allow redistribution, so
+it isn't in this repository. If you have it, put `bogart-regular.woff2` and `bogart-black.woff2` into
+`public/fonts/bogart/`. They are served only to signed-in users (`functions/fonts/bogart/_middleware.js`). Without
+them the panel falls back to Georgia. The digits come from **Fraunces** (SIL Open Font License, included).
+
+## License
+
+[MIT](LICENSE). Fraunces is under the SIL Open Font License (`public/fonts/OFL-Fraunces.txt`).

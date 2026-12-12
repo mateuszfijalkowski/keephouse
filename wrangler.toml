@@ -21,3 +21,9 @@ ACCESS_AUD = ""
 # Push notifications (the private key is a secret: wrangler pages secret put VAPID_PRIVATE_KEY)
 VAPID_SUBJECT = "mailto:you@example.com"
 VAPID_PUBLIC_KEY = ""          # node design/vapid-keys.mjs
+# Kitchen panel (optional): the weather at these coordinates (Open-Meteo), and the next buses from a ZKM Gdynia stop
+# (its stopId from https://api.zdiz.gdynia.pl/pt/stops). Leave one out and the panel leaves it out.
+WEATHER_LAT = ""
+WEATHER_LON = ""
+ZKM_STOP_ID = ""
+ZKM_STOP_NAME = ""

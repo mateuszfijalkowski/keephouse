@@ -4,7 +4,6 @@
 
 const $ = (s) => document.querySelector(s);
 const AS = new URLSearchParams(location.search).get('as');   // local development only, as in the app
-const GDYNIA = { lat: 52.23, lon: 21.01 };   // set to your town
 let S = null;
 let monthOffset = 0;          // the month shown under the columns, in months from the current one
 let lastTouch = Date.now();
@@ -184,20 +183,23 @@ function weatherIcon(code, day) {
 }
 
 async function weather() {
+  const at = S && S.panel && S.panel.weather;   // WEATHER_LAT / WEATHER_LON; none set, no weather
+  if (!at) { $('#weather').innerHTML = $('#saverWeather').innerHTML = ''; return; }
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${GDYNIA.lat}&longitude=${GDYNIA.lon}&current=temperature_2m,weather_code,is_day&timezone=Europe%2FWarsaw`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${at.lat}&longitude=${at.lon}&current=temperature_2m,weather_code,is_day&timezone=Europe%2FWarsaw`;
     const w = await (await fetch(url)).json();
     const icon = weatherIcon(w.current.weather_code, w.current.is_day === 1);
     $('#weather').innerHTML = $('#saverWeather').innerHTML = `${ICONS[icon]}<b>${Math.round(w.current.temperature_2m)}°</b>`;
   } catch { /* offline: keep the last reading */ }
 }
 
-// The next buses from the stop in lib/zkm.js (ZKM's estimates, through /api/departures every 30 s). Shown as minutes from
+// The next buses from ZKM_STOP_ID (ZKM's estimates, through /api/departures every 30 s). Shown as minutes from
 // now, counted again on every clock tick, like the board at the stop; "<1 min" when it is about to leave.
 let deps = [];
 
 async function departures() {
-  if (document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible' || !S || !S.panel || !S.panel.stop) return;
+  $('#deps').setAttribute('aria-label', ['Najbliższe odjazdy', S.panel.stop.name].filter(Boolean).join(', '));
   try {
     deps = (await api('GET', 'departures')).departures;
     renderDeps();
@@ -205,6 +207,7 @@ async function departures() {
 }
 
 function renderDeps() {
+  if (!S || !S.panel || !S.panel.stop) { $('#deps').innerHTML = $('#saverDeps').innerHTML = ''; return; }
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const next = deps.map((x) => {
@@ -371,11 +374,11 @@ document.addEventListener('visibilitychange', () => {
 
 tick();
 setInterval(tick, 10_000);
-weather();
 setInterval(weather, 30 * 60_000);
-departures();
 setInterval(departures, 30_000);
 setInterval(poll, 15_000);
 keepAwake();
-load().catch((e) => { $('#today').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+// The weather and the buses wait for the first state: where the panel is comes from the deployment's settings.
+load().then(() => { weather(); departures(); })
+  .catch((e) => { $('#today').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

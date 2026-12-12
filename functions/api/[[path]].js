@@ -94,6 +94,19 @@ function moneyFields(body, ppl, splits) {
   return { amount, paid_by: body.paid_by, split: body.split, share, category };
 }
 
+/**
+ * What the kitchen panel shows in its top-right corner, from the deployment's vars: the weather needs WEATHER_LAT and
+ * WEATHER_LON, the bus departures ZKM_STOP_ID (ZKM Gdynia; ZKM_STOP_NAME is the label). Either one left out is hidden.
+ */
+function panelConfig(env) {
+  const lat = Number(env.WEATHER_LAT), lon = Number(env.WEATHER_LON);
+  const hasWeather = env.WEATHER_LAT && env.WEATHER_LON && Number.isFinite(lat) && Number.isFinite(lon);
+  return {
+    weather: hasWeather ? { lat, lon } : null,
+    stop: env.ZKM_STOP_ID ? { name: env.ZKM_STOP_NAME || '' } : null,
+  };
+}
+
 async function state(env, user, url) {
   const t = today();
   const from = DATE_RE.test(url.searchParams.get('from') || '') ? url.searchParams.get('from') : addDays(t, -7);
@@ -135,6 +148,7 @@ async function state(env, user, url) {
     dishes: dishes.results,
     balance: balance(expenses, user),
     categories: CATEGORIES,
+    panel: panelConfig(env),
   };
 }
 
@@ -412,8 +426,9 @@ async function route(request, env, user, path, bg) {
   }
 
   if (res === 'departures' && method === 'GET') {
+    if (!env.ZKM_STOP_ID) return { departures: [] };
     try {
-      return { departures: await departures() };
+      return { departures: await departures(env.ZKM_STOP_ID) };
     } catch (e) {
       console.error('zkm', e);
       throw new HttpError(502, 'ZKM: brak danych o odjazdach');

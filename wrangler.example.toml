@@ -1,6 +1,6 @@
 # "Dom": shopping list, dinner plan, calendar and chores for two. Cloudflare Pages + Functions + D1.
 # Local:  npm run db:local && npm run dev     -> http://localhost:8788 (local D1, no login)
-# Deploy: see README.md
+# Deploy: see README.md. Copy this file to wrangler.toml (git-ignored) and fill in your own values.
 name = "dom"
 pages_build_output_dir = "public"
 compatibility_date = "2026-09-01"

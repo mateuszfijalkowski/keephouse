@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "db:local": "wrangler d1 migrations apply dom --local",
-    "db:remote": "wrangler d1 migrations apply dom --remote",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
     "dev": "wrangler pages dev --port 8788",
     "deploy": "wrangler pages deploy"
   },

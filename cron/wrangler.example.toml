@@ -1,4 +1,5 @@
 # dom-cron: the morning summary Worker (Pages Functions have no schedules). Same D1 database as the app.
+# Copy to cron/wrangler.toml (git-ignored) and fill in the same values as ../wrangler.toml.
 # Deploy: npx wrangler deploy -c cron/wrangler.toml   Secret: VAPID_PRIVATE_KEY (wrangler secret put -c cron/wrangler.toml)
 name = "dom-cron"
 main = "index.js"

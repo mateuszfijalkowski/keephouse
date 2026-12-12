@@ -13,3 +13,7 @@ design/LICENSE-Bogart-CC-BY-NC.pdf
 design/shots/
 tablet/backup/
 tablet/shots/
+
+# Your deployment's settings (emails, database and KV ids): copy the *.example.toml files and fill them in.
+/wrangler.toml
+/cron/wrangler.toml

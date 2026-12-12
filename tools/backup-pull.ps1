@@ -3,7 +3,11 @@
 #   powershell -ExecutionPolicy Bypass -File tools\backup-pull.ps1
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$ns = '<your-kv-namespace-id>'   # KV namespace dom-backups (cron/wrangler.toml)
+# The KV namespace and the database come from cron\wrangler.toml, your own (git-ignored) copy of the example.
+$conf = Get-Content 'cron\wrangler.toml' -Raw
+$ns = [regex]::Match($conf, '(?ms)\[\[kv_namespaces\]\].*?^id\s*=\s*"([^"]+)"').Groups[1].Value
+$db = [regex]::Match($conf, '(?m)^database_name\s*=\s*"([^"]+)"').Groups[1].Value
+if (-not $ns -or -not $db) { throw 'cron\wrangler.toml: no KV namespace id or database_name' }
 $dir = 'backups\kv'
 New-Item -ItemType Directory -Force $dir | Out-Null
 
@@ -16,6 +20,6 @@ foreach ($k in $keys) {
 }
 Write-Host "$($keys.Count) snapshot(s) in Cloudflare, all in $dir"
 
-$sql = "backups\dom-$(Get-Date -Format 'yyyyMMdd-HHmm').sql"
-npx wrangler d1 export dom --remote --output $sql 2>&1 | Out-Null
+$sql = "backups\$db-$(Get-Date -Format 'yyyyMMdd-HHmm').sql"
+npx wrangler d1 export $db --remote --output $sql 2>&1 | Out-Null
 Write-Host "full export: $sql ($((Get-Item $sql).Length) bytes)"

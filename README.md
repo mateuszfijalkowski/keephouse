@@ -9,45 +9,110 @@ a weather display and a fridge door for notes.
 Keephouse started as a private app for a two-person household and has been in daily use there since. When an old
 tablet turned up in a drawer, it became the kitchen panel: a quiet, always-on screen showing what's planned for today.
 
-> The interface is in **Polish** (dates, public holidays and the time zone too). See [Roadmap](#roadmap) for what it
-> would take to make it more universal.
+**Keephouse is actively developed.** It is used every day, and new features and fixes come from the everyday needs of
+the people who use it: when something at home is awkward, the app changes. See the [Roadmap](#roadmap) for what's next.
+
+> The interface is in **Polish** (dates, public holidays and the time zone too). The Polish names of the screens are
+> given in *italics* below.
 
 ## Features
 
+The **phone app** is where the household plans and records things. The **kitchen panel** on the tablet shows the day at a
+glance and handles the quick jobs you do while standing in the kitchen. Both work on the same data, and a change on
+either one shows up everywhere within seconds.
+
+### At a glance: phone or tablet?
+
+| | Phone app | Kitchen panel |
+|---|---|---|
+| Shopping list | add, edit, tick off, clear, re-add past items | see, tick off, add |
+| Dinner plan | plan the week, ingredients to the shopping list | today's and tomorrow's dinner |
+| Calendar | add and edit events, subscribe in the phone's calendar | today's and tomorrow's events, month view |
+| Chores | add, edit, tick off | today's and overdue (tick off with a confirmation), this week |
+| Shared expenses | add expenses, recurring ones, settle up | none (money stays on the phones) |
+| Notes | write or draw, take down | shown as sticky notes, enlarge, take down |
+| Clock, weather, buses | none | large clock, current weather, next departures |
+| Notifications | push notifications and an 8:00 summary | none (always on screen) |
+| Settings | name, colour, calendar link, notifications | none |
+
 ### Phone app (installable PWA)
 
-- **Shopping list** (*Zakupy*): quantities, tick off, clear what's bought. Items are grouped by shop department in
-  walking order, guessed from the name. One-tap suggestions come from what you buy most often, and duplicates are
-  skipped.
-- **Dinner plan** (*Obiady*): a week at a time, with ingredients and notes. Ingredients for one day or the whole week go
-  to the shopping list with one tap. Dinners cooked before bring their ingredients along, and *Dawno nie było* lists
-  the ones you haven't had in a while.
-- **Calendar** (*Kalendarz*): events for everyone or for one person, all-day or timed, with Polish public holidays
-  computed (Easter-based ones included). It's also available as a subscribable `.ics` feed for the phone's own
-  calendar.
-- **Chores** (*Obowiązki*): one-off, on chosen weekdays, every N days or monthly. Ticking one moves it to its next date,
-  and chores are grouped into overdue, today, this week and later.
-- **Shared expenses** (*Rozliczenia*): who paid, split in half, an exact amount, or all for the other person. A running
-  balance shows who owes whom, with one tap to settle up, plus a monthly total by category. A Splitwise replacement.
-- **Recurring expenses**: rent, subscriptions and bills that book themselves on the due date. Missed dates are caught
-  up, and each one is booked only once.
-- **Notes** (*Karteczki*): a line of text and/or a finger drawing, pinned to the kitchen panel like a note on the fridge.
-- **Push notifications**: when someone else adds something (a burst of shopping items becomes one notification), and an
-  optional 8:00 morning summary of your day.
-- **Personal colour and name**, shown on everything you add.
+Installed from the browser to the home screen, it opens instantly like a native app (its shell is cached). It's dark-themed
+("night and neon lime"), with WCAG AA contrast, and everything you add is marked with a dot in your colour.
 
-### Kitchen panel (`/panel`)
+- **Shopping list** (*Zakupy*)
+  - Add items with an optional quantity, then tick them off. Bought items move to a *Kupione* section, and *Wyczyść*
+    clears them.
+  - The list is grouped by shop department in walking order (vegetables, bread, dairy, meat, frozen, pantry, breakfast,
+    sweets, drinks, household, toiletries), guessed from the item's name.
+  - Adding something already on the list is skipped, whatever its letter case.
+  - Under the field, one-tap suggestions show what you've bought in the last two weeks, most frequent first. *Więcej*
+    opens everything ever bought, grouped by department, to put back on the list with a tap.
+- **Dinner plan** (*Obiady*)
+  - Plan a week at a time and move between weeks. Each day has a dinner, its ingredients (one per line) and a note.
+  - Add the ingredients of one day, or the whole week, to the shopping list in one go, skipping what's already there.
+  - Typing a dinner you've cooked before brings its ingredients along.
+  - *Dawno nie było* lists dinners not cooked for over two weeks, longest ago first. Tap one to plan it, with its
+    ingredients, on the first free day or a day you choose.
+- **Calendar** (*Kalendarz*)
+  - Events for everyone or for one person, all-day or with a start and end time, with a note.
+  - Polish public holidays over the next six weeks appear in the list, Easter-based ones computed.
+  - Settings give you a private link to subscribe in the phone's own Calendar app (iPhone or any `.ics` client). The
+    feed has events and chores and refreshes hourly.
+- **Chores** (*Obowiązki*)
+  - One-off, on chosen weekdays, every N days, or monthly on a given day (e.g. "electricity bill by the 10th"), for
+    everyone or one person.
+  - Ticking a chore moves it to its next date. Done early, it doesn't skip a turn.
+  - Grouped into overdue, today, this week and later.
+- **Shared expenses** (*Rozliczenia*), a Splitwise replacement
+  - Each expense records who paid, a category and the split: half each, an exact amount for the other person (both
+    parts shown as you type), or the whole amount for the other person.
+  - The balance says who owes whom. *Rozlicz* records a payback (a bank transfer, BLIK…) and brings it to zero.
+  - A monthly total of shared spending by category, and the history grouped by month.
+- **Recurring expenses** (*Cykliczne*)
+  - Rent, subscriptions and bills: monthly on a given day, weekly, or every N days, with the same split options.
+  - On the due date the expense books itself (marked ↻), through the morning job or when the app is opened, whichever
+    comes first. Missed dates are caught up, and each occurrence is booked only once.
+  - Pause one with *Aktywny*. Deleting one stops future bookings but keeps past ones.
+- **Notes for the fridge** (*Karteczki*)
+  - A line of text and/or a finger drawing in a rainbow of colours, in a thin or thick line, stuck to the kitchen panel
+    with *Przyklej*.
+  - The icon at the top shows how many notes are up. Take them down from the phone or from the panel.
+- **Notifications**, turned on per phone in Settings
+  - *When someone else adds something*: shopping (several items added in a row arrive as one notification listing them
+    all), a new expense or a settle-up, a new calendar event, a new note.
+  - *Morning summary at 8:00*: your events, chores due or overdue, and today's dinner. Nothing is sent on an empty day.
+  - Tapping a notification opens the right screen, and a test button checks that notifications work.
+- **Settings** (*Ustawienia*): your name and colour (shown everywhere), the calendar link, notifications, and how to add
+  the app to the home screen.
 
-A landscape dashboard for an old tablet:
+### Kitchen panel on the tablet (`/panel`)
 
-- a large clock and date, the current weather (Open-Meteo), and optionally the next buses from a nearby stop,
-- three columns: **today** (notes, events, today's and tomorrow's dinner), **shopping** (tick off or add) and **chores**
-  (confirm before marking done, so a stray tap does nothing),
-- a month view with dots for events, rings for chores and circled public holidays,
-- the screen kept awake with the Wake Lock API, and a dark **night screen** from 22:30 to 7:00 with slowly drifting waves
-  and a slight shift every minute to spare the display.
+A landscape, full-screen dashboard in warm beige and cocoa brown, made to be read from across the kitchen and used with
+a quick tap:
+
+- **Top bar**: a large clock and the date, the current weather (icon and temperature, from Open-Meteo), and optionally
+  the next two buses from a nearby stop in minutes, like the board at the stop (live estimates, refreshed every 30 s).
+- **Today**: notes from the phones at the top, as yellow sticky notes (tap one to see it large and take it down), then
+  today's events, today's and tomorrow's dinner, and tomorrow's events.
+- **Shopping**: the current list with a count. Tap to tick an item off, or add one from the field.
+- **Chores**: overdue and today's chores. Tap, then confirm *Zrobione*, so a stray tap does nothing. This week's chores
+  are listed below.
+- **Month calendar**: a dot for each event and a ring on each chore's due day, in the person's colour, with public holidays
+  circled. Tap a day for its list, or use ‹ › for other months. It returns to the current month after two minutes.
+- **Always on**: the panel refreshes every 15 seconds and keeps the screen awake (Wake Lock API).
+- **Night screen** from 22:30 to 7:00: a big clock, the date, the weather and the next buses on a dark background with
+  slowly drifting waves. A tap brings the panel back, dimmed, until two minutes after the last touch, and the text
+  shifts a few pixels every minute to spare the display.
 
 [docs/tablet.md](docs/tablet.md) explains how to turn an old Android tablet into a kiosk for it.
+
+### Behind the scenes
+
+- **Live sync**: open apps check for changes every few seconds and reload only when something changed.
+- **A scheduled job** books recurring expenses, sends the morning summaries and takes weekly backups.
+- **Private by design**: only the listed household members can sign in, and the data lives in your own Cloudflare
+  account.
 
 ## How it works
 
@@ -141,7 +206,8 @@ nothing is billed.
 
 ## Roadmap
 
-Ideas, roughly in order of how much they would open the project up:
+Keephouse grows with the household that uses it: most features above started as a small daily annoyance. Next ideas,
+roughly in order of how much they would open the project up:
 
 - [ ] **Expenses for more than two people**: per-person balances and "who owes whom" simplification. The lists,
       calendar, chores and notes already work for any number of people.
